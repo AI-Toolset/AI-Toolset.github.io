@@ -39,6 +39,10 @@
     --glow2: rgba(53, 224, 161, .07);
     --feat-bg: linear-gradient(135deg, rgba(53, 224, 161, .15), rgba(53, 224, 161, .045) 55%, rgba(255, 255, 255, .02));
     --avatar-shadow: 0 0 0 1px rgba(53, 224, 161, .42), 0 14px 34px -16px rgba(0, 0, 0, .85), 0 0 46px -8px rgba(53, 224, 161, .40);
+    --cta-bg: linear-gradient(135deg, #4bf5b8, #24cb8d 54%, #11a573);
+    --cta-ink: #04231a;
+    --cta-shadow: 0 22px 44px -24px rgba(53, 224, 161, .9), inset 0 1px 0 rgba(255, 255, 255, .38);
+    --cta-glow: 0 24px 54px -18px rgba(53, 224, 161, .58), inset 0 1px 0 rgba(255, 255, 255, .38);
     color-scheme: dark;
   }
   html[data-theme="light"] {
@@ -56,6 +60,10 @@
     --glow2: rgba(14, 156, 106, .06);
     --feat-bg: linear-gradient(135deg, rgba(14, 156, 106, .13), rgba(14, 156, 106, .04) 58%, rgba(255, 255, 255, .6));
     --avatar-shadow: 0 0 0 1px rgba(14, 156, 106, .35), 0 14px 30px -18px rgba(9, 30, 22, .45);
+    --cta-bg: linear-gradient(135deg, #1ac08a, #0e9c6a 54%, #097f57);
+    --cta-ink: #ffffff;
+    --cta-shadow: 0 20px 38px -24px rgba(14, 156, 106, .72), inset 0 1px 0 rgba(255, 255, 255, .3);
+    --cta-glow: 0 22px 46px -18px rgba(14, 156, 106, .5), inset 0 1px 0 rgba(255, 255, 255, .3);
     color-scheme: light;
   }
 
@@ -170,6 +178,85 @@
     color: var(--muted);
     word-break: keep-all;
   }
+  /* ── 히어로 무료 점검표 CTA ── */
+  .hero-cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 0 15px;
+    padding: 14px 17px 15px;
+    border-radius: 17px;
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+    text-decoration: none;
+    text-align: left;
+    box-shadow: var(--cta-shadow);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  .hero-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .38) 50%, transparent 68%);
+    transform: translateX(-130%);
+    transition: transform .75s ease;
+  }
+  .hero-cta:hover {
+    transform: translateY(-2px);
+    filter: saturate(1.06);
+    box-shadow: var(--cta-glow);
+  }
+  .hero-cta:hover::after { transform: translateX(130%); }
+  .hero-cta:active { transform: translateY(-1px) scale(.99); }
+  .hero-cta:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .cta-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .08em;
+  }
+  .cta-badge {
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .3);
+    color: inherit;
+    letter-spacing: .04em;
+  }
+  .cta-arrow {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    opacity: .92;
+    transition: transform .18s ease;
+  }
+  .hero-cta:hover .cta-arrow { transform: translateX(3px); }
+  .cta-title {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.38;
+    letter-spacing: -.025em;
+    word-break: keep-all;
+  }
+  .cta-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    opacity: .82;
+    word-break: keep-all;
+  }
+
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -362,6 +449,9 @@
     .icon { width: 40px; height: 40px; }
     .icon svg { width: 20px; height: 20px; }
     .title { font-size: 14px; }
+    .hero-cta { padding: 13px 14px 14px; border-radius: 15px; }
+    .cta-title { font-size: 14.5px; }
+    .cta-sub { font-size: 11px; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .hero, .list > li, .section-title, .note, .foot {
@@ -372,6 +462,11 @@
     .list > li:nth-child(4) { animation-delay: .15s; }
     .list > li:nth-child(5) { animation-delay: .20s; }
     .list > li:nth-child(6) { animation-delay: .25s; }
+    .hero-cta { animation: ctaGlow 3.8s ease-in-out infinite; }
+    @keyframes ctaGlow {
+      0%, 100% { box-shadow: var(--cta-shadow); }
+      50% { box-shadow: var(--cta-glow); }
+    }
   }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
@@ -396,6 +491,14 @@
     <p class="eyebrow">AI TOOLSET</p>
     <h1>AI툴셋</h1>
     <p class="tagline">직장인의 시간과 돈을 아껴주는 디지털 도구</p>
+    <a class="hero-cta" href="https://app.notion.com/p/42d90d41e59f81659011e2085d7e6620?spaceId=ff790d41-e59f-81f6-82f1-0003eb0b50a3" target="_blank" rel="noopener noreferrer">
+      <span class="cta-top">
+        <span class="cta-badge">🎁 무료 배포</span>
+        <span class="cta-arrow" aria-hidden="true">바로 받기 →</span>
+      </span>
+      <span class="cta-title">[무료] 사회초년생 월급·숨은 구독비 <span class="nw">1분 노션 점검표</span></span>
+      <span class="cta-sub">우측 상단 '복제' 눌러 바로 사용 · 로그인/결제 없음</span>
+    </a>
     <ul class="chips">
       <li>엑셀·노션 템플릿</li>
       <li>AI 자동화</li>
