@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>업무 정리 도우미</title>
+    <!-- Pure custom CSS inline for zero external CDN fetches, ensuring offline static safety -->
+    <style>
+      :root {
+        --primary: #14324F;
+        --primary-hover: #1b3e5f;
+        --accent: #4FE0BC;
+        --bg-slate: #f8fafc;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background-color: var(--bg-slate);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      header {
+        background-color: var(--primary);
+        color: white;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      }
+      header .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      @media(min-width: 640px) {
+        header .container {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+      .brand-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+      }
+      .brand-badge {
+        font-size: 0.75rem;
+        padding: 0.125rem 0.5rem;
+        border-radius: 9999px;
+        background-color: rgba(79, 224, 188, 0.2);
+        color: var(--accent);
+        border: 1px solid rgba(79, 224, 188, 0.3);
+      }
+      .brand-subtitle {
+        font-size: 0.75rem;
+        color: #cbd5e1;
+        margin-top: 0.25rem;
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .btn-accent {
+        background-color: var(--accent);
+        color: var(--primary);
+        font-weight: 600;
+        padding: 0.5rem 0.875rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      }
+      .btn-accent:hover { background-color: #3ecbb9; }
+      .btn-upload {
+        background-color: rgba(255,255,255,0.1);
+        color: white;
+        font-weight: 500;
+        padding: 0.5rem 0.875rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        border: 1px solid rgba(255,255,255,0.2);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        transition: background-color 0.2s;
+      }
+      .btn-upload:hover { background-color: rgba(255,255,255,0.2); }
+      
+      /* Tabs bar */
+      .tabs-bar {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1rem;
+        display: flex;
+        gap: 0.5rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+      }
+      .tab-btn {
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .tab-btn:hover { color: white; }
+      .tab-btn.active {
+        border-bottom-color: var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      /* Main container */
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 1.5rem 1rem;
+        width: 100%;
+        flex: 1;
+      }
+
+      /* Cards & Grid */
+      .card {
+        background-color: white;
+        border-radius: 1rem;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      @media(min-width: 640px) {
+        .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      @media(min-width: 1024px) {
+        .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      }
+      .kpi-card {
+        background: white;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+      }
+      .kpi-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+      .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 0.25rem; }
+
+      /* Tables */
+      .table-container { width: 100%; overflow-x: auto; }
+      table { width: 100%; text-align: left; font-size: 0.875rem; border-collapse: collapse; }
+      th { background-color: #f1f5f9; color: #334155; font-weight: 600; font-size: 0.75text; text-transform: uppercase; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); }
+      td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; }
+      tr:hover td { background-color: #f8fafc; }
+
+      /* Footer */
+      footer {
+        background-color: white;
+        border-top: 1px solid var(--border-color);
+        padding: 0.75rem 1rem;
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        position: sticky;
+        bottom: 0;
+        z-index: 50;
+      }
+
+      /* Utility classes */
+      .hidden { display: none !important; }
+      .flex { display: flex; }
+      .flex-col { flex-direction: column; }
+      .items-center { align-items: center; }
+      .justify-between { justify-content: space-between; }
+      .gap-4 { gap: 1rem; }
+      .space-y-6 > * + * { margin-top: 1.5rem; }
+      .space-y-4 > * + * { margin-top: 1rem; }
+      .space-y-3 > * + * { margin-top: 0.75rem; }
+      .text-red { color: #dc2626; }
+      .bg-red-light { background-color: #fef2f2; }
+      .bg-amber-light { background-color: #fffbeb; }
+    </style>
+  </head>
+  <body>
+    <div>
+      <!-- Header -->
+      <header>
+        <div class="container">
+          <div>
+            <h1 class="brand-title">
+              <span>업무 정리 도우미</span>
+              <span class="brand-badge">거래·연락 한 번에</span>
+            </h1>
+            <p class="brand-subtitle">AI 서비스개발 출품작 (서버·로그인·외부 전송 없음)</p>
+          </div>
+          <div class="header-actions">
+            <button id="sampleBtn" class="btn-accent">
+              샘플 데이터로 시작
+            </button>
+            <label class="btn-upload">
+              <svg xmlns="http://www.w3.org/2000/svg" style="width:1rem;height:1rem;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              CSV 파일 업로드
+              <input type="file" id="csvFileInput" accept=".csv" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <!-- Tabs -->
+        <div class="tabs-bar">
+          <button data-tab="summary" class="tab-btn active">📊 정리 탭</button>
+          <button data-tab="contact" class="tab-btn">📞 연락 탭</button>
+          <button data-tab="guide" class="tab-btn">📖 사용법</button>
+        </div>
+      </header>
+
+      <!-- Main Container -->
+      <main>
+        <!-- Empty State / Welcome Banner if no data -->
+        <div id="emptyState" class="card" style="max-width: 36rem; margin: 3rem auto; padding: 2.5rem; text-align: center;">
+          <div style="width: 4rem; height: 4rem; background: rgba(20,50,79,0.1); color: var(--primary); border-radius: 1rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.5rem;">
+            📁
+          </div>
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">데이터가 아직 없습니다</h2>
+          <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.5;">
+            상단의 <b>"샘플 데이터로 시작"</b> 버튼을 누르거나, 업무 내역 CSV 파일을 업로드하여 바로 확인해보세요.
+          </p>
+          <button onclick="loadSampleData()" class="btn-accent" style="padding: 0.75rem 1.5rem;">
+            샘플 데이터로 시작하기
+          </button>
+        </div>
+
+        <!-- App Content (Hidden when empty) -->
+        <div id="appContent" class="space-y-6 hidden">
+          
+          <!---------------- TAB 1: SUMMARY ---------------->
+          <section id="tab-summary" class="space-y-6">
+            <!-- KPIs -->
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">품목 수</div>
+                <div id="kpi-items" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">총 수량</div>
+                <div id="kpi-qty" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">총 금액</div>
+                <div id="kpi-amount" class="kpi-value">0원</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">단가 불일치 건수</div>
+                <div id="kpi-mismatch" class="kpi-value" style="color: #dc2626;">0</div>
+              </div>
+              <div class="kpi-card" style="grid-column: span 2; sm:grid-column: span 1;">
+                <div class="kpi-label">거래처 수</div>
+                <div id="kpi-partners" class="kpi-value">0</div>
+              </div>
+            </div>
+
+            <!-- Warning List: 확인이 필요한 항목 -->
+            <div id="warningCard" class="card" style="background-color: #fffbeb; border-color: #fde68a; padding: 1.25rem; display: none;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-size: 1.125rem;">⚠️</span>
+                <h3 style="font-weight: 700; color: #78350f; font-size: 0.875rem; margin: 0;">확인이 필요한 항목</h3>
+              </div>
+              <p style="font-size: 0.75rem; color: #b45309; margin-bottom: 0.75rem;">품명·수량·단가·거래일이 비었거나 0인 행, 또는 연락예정일이 없는 미완료 고객입니다.</p>
+              <div id="warningList" style="display: flex; flex-direction: column; gap: 0.375rem; font-size: 0.75rem; color: #78350f; font-family: monospace; max-height: 10rem; overflow-y: auto;"></div>
+            </div>
+
+            <!-- Two Columns: Item Aggregation & Partner Summary -->
+            <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;" class="lg-grid-3">
+              <!-- Item Aggregation Table (2 cols on large) -->
+              <div class="card" style="grid-column: span 2; display: flex; flex-direction: column;">
+                <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background-color: #f8fafc;">
+                  <h3 style="font-weight: 700; color: var(--primary); font-size: 1rem; margin: 0;">품목코드별 수량·금액 집계</h3>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">단가 불일치 시 행 배경 빨간색 표시</span>
+                </div>
+                <div class="table-container" style="flex: 1;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>품목코드</th>
+                        <th>품명</th>
+                        <th style="text-align: right;">총 수량</th>
+                        <th style="text-align: right;">총 금액</th>
+                        <th>비고 (단가 현황)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="itemTableBody">
+                      <!-- Populated via JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Partner Summary Table (1 col) -->
+              <div class="card" style="display: flex; flex-direction: column;">
+                <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); background-color: #f8fafc;">
+                  <h3 style="font-weight: 700; color: var(--primary); font-size: 1rem; margin: 0;">거래처별 요약</h3>
+                </div>
+                <div class="table-container" style="flex: 1;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>거래처</th>
+                        <th style="text-align: center;">품목 수</th>
+                        <th style="text-align: right;">금액</th>
+                      </tr>
+                    </thead>
+                    <tbody id="partnerTableBody">
+                      <!-- Populated via JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Partner Message Generator & Export CSV -->
+            <div class="card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+              <div style="display: flex; flex-direction: column; sm:flex-row; justify-content: space-between; align-items: flex-start; sm:align-items: center; gap: 0.75rem;">
+                <div>
+                  <h3 style="font-weight: 700; color: var(--primary); font-size: 1rem; margin: 0;">거래처 발송 문구 자동 작성</h3>
+                  <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">거래처별 집계 내역을 기반으로 자동 생성된 발송 문구입니다.</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                  <button id="copyMsgBtn" class="btn-upload" style="background-color: #f1f5f9; color: #1e293b; border-color: #cbd5e1;">
+                    📋 문구 복사
+                  </button>
+                  <button id="exportCsvBtn" class="btn-accent" style="font-size: 0.75rem; padding: 0.5rem 0.875rem;">
+                    💾 정리 결과 CSV 내려받기
+                  </button>
+                </div>
+              </div>
+              <textarea id="autoMessageArea" readonly style="width: 100%; height: 9rem; background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 0.75rem; font-size: 0.75rem; font-family: monospace; color: #334155; resize: none; outline: none;"></textarea>
+            </div>
+          </section>
+
+          <!---------------- TAB 2: CONTACT ---------------->
+          <section id="tab-contact" class="space-y-6 hidden">
+            <!-- Contact KPIs -->
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">기준일</div>
+                <div id="c-kpi-date" style="font-size: 1.125rem; font-weight: 700; color: var(--primary); margin-top: 0.25rem;">-</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">지연</div>
+                <div id="c-kpi-delayed" class="kpi-value" style="color: #dc2626;">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">오늘 연락</div>
+                <div id="c-kpi-today" class="kpi-value" style="color: #d97706;">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">미완료 총합</div>
+                <div id="c-kpi-pending" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-card" style="grid-column: span 2; sm:grid-column: span 1;">
+                <div class="kpi-label">처리 완료</div>
+                <div id="c-kpi-done" class="kpi-value" style="color: #059669;">0</div>
+              </div>
+            </div>
+
+            <!-- Today Contact Draft -->
+            <div class="card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-weight: 700; color: var(--primary); font-size: 1rem; margin: 0;">오늘 연락 문구 초안</h3>
+                <button id="copyTodayMsgBtn" class="btn-upload" style="background-color: #f1f5f9; color: #1e293b; border-color: #cbd5e1; font-size: 0.75rem; padding: 0.375rem 0.75rem;">
+                  📋 오늘 문구 복사
+                </button>
+              </div>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">지연 + 오늘 연락 대상 고객 목록을 바탕으로 한 내부 보고용/알림 초안입니다.</p>
+              <textarea id="todayMessageArea" readonly style="width: 100%; min-height: 10rem; background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 0.75rem; font-size: 0.75rem; font-family: monospace; color: #334155; resize: vertical; outline: none;"></textarea>
+            </div>
+
+            <!-- Contact Tab Guidance -->
+            <div class="card" style="padding: 1rem 1.25rem; background-color: #f0fdf4; border-color: #bbf7d0; font-size: 0.75rem; color: #166534; display: flex; align-items: center; gap: 0.5rem;">
+              <span style="font-size: 1rem;">ℹ️</span>
+              <div>연락 완료로 체크한 항목은 다음 연락일이 지났어도 지연 목록에서 제외됩니다. 날짜는 바뀌지 않으며, 체크를 해제하면 오늘/지연/예정으로 다시 자동 분류됩니다.</div>
+            </div>
+
+            <!-- Contact Table Card -->
+            <div class="card" style="display: flex; flex-direction: column;">
+              <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column; sm:flex-row; justify-content: space-between; align-items: flex-start; sm:align-items: center; gap: 0.75rem; background-color: #f8fafc;">
+                <h3 style="font-weight: 700; color: var(--primary); font-size: 1rem; margin: 0;">연락 일정 관리</h3>
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; width: 100%; sm:width: auto;">
+                  <input type="text" id="searchInput" placeholder="고객명 또는 담당 검색..." style="background-color: white; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.375rem 0.75rem; font-size: 0.75rem; color: #334155; outline: none; flex: 1; sm:width: 12rem;" />
+                  <label style="display: flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: #334155; cursor: pointer; user-select: none;">
+                    <input type="checkbox" id="pendingOnlyFilter" style="border-radius: 0.25rem; border-color: var(--border-color); color: var(--primary);" />
+                    미완료만 보기
+                  </label>
+                </div>
+              </div>
+              <div class="table-container" style="flex: 1;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>분류 / 상태</th>
+                      <th>고객명</th>
+                      <th>연락예정일</th>
+                      <th>담당</th>
+                      <th>품명 / 품목</th>
+                      <th style="text-align: center;">처리</th>
+                    </tr>
+                  </thead>
+                  <tbody id="contactTableBody">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Checklist & Reset -->
+            <div class="card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <h3 style="font-weight: 700; color: var(--primary); font-size: 1rem; margin: 0;">완료 체크리스트 요약</h3>
+                  <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">연락 완료로 체크한 항목은 다음 연락일이 지났어도 지연 목록에서 제외됩니다. 날짜는 바뀌지 않으며, 체크를 해제하면 오늘/지연/예정으로 다시 자동 분류됩니다.</p>
+                </div>
+                <button id="resetChecklistBtn" style="background-color: #fef2f2; hover:background-color: #fee2e2; color: #dc2626; font-weight: 600; font-size: 0.75rem; padding: 0.375rem 0.75rem; border-radius: 0.5rem; border: 1px solid #fecaca; cursor: pointer;">
+                  체크 초기화
+                </button>
+              </div>
+              <div id="checklistContainer" style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); sm:grid-template-columns: repeat(2, minmax(0, 1fr)); md:grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem;">
+                <!-- Checklist items populated via JS -->
+              </div>
+            </div>
+          </section>
+
+          <!---------------- TAB 3: GUIDE ---------------->
+          <section id="tab-guide" class="space-y-6 hidden" style="max-width: 56rem; margin: 0 auto;">
+            <div class="card" style="padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem;">
+              <div>
+                <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--primary); margin: 0 0 0.25rem 0;">앱 소개 및 사용 가이드</h2>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">「일상의 편리를 위한 AI 서비스개발」 시제품</p>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr; md:grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem;">
+                <div style="background-color: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.5rem;">
+                  <h3 style="font-weight: 700; color: var(--primary); font-size: 0.875rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>💡</span> 이 앱이 하는 일
+                  </h3>
+                  <p style="font-size: 0.75rem; color: #475569; margin: 0; line-height: 1.5;">
+                    엑셀/CSV로 관리되는 복잡한 거래 내역과 고객 연락 일정을 한 번에 정리해주는 정적 웹앱입니다. 별도 서버 없이 브라우저 내에서 안전하게 처리됩니다.
+                  </p>
+                </div>
+                <div style="background-color: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.5rem;">
+                  <h3 style="font-weight: 700; color: var(--primary); font-size: 0.875rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>🔒</span> 데이터 원칙
+                  </h3>
+                  <p style="font-size: 0.75rem; color: #475569; margin: 0; line-height: 1.5;">
+                    <b>서버·로그인·외부 전송 없음.</b> 모든 파일은 브라우저 안에서만 안전하게 읽고 처리됩니다. 완료 상태만 브라우저 localStorage에 저장됩니다.
+                  </p>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <h3 style="font-weight: 700; color: var(--primary); font-size: 0.875rem; margin: 0;">🛠️ 화면별 핵심 기능</h3>
+                <ul style="font-size: 0.75rem; color: #475569; margin: 0; padding-left: 1.25rem; background-color: #f8fafc; padding: 1.25rem 1.25rem 1.25rem 2rem; border-radius: 0.75rem; border: 1px solid var(--border-color); line-height: 1.6;">
+                  <li><b>정리 탭:</b> 품목코드별 수량·금액 집계, 단가 불일치 시 빨간 배경 경고 및 비고 안내, 확인이 필요한 항목(빈 칸, 0원, 미완료) 자동 색출, 거래처 발송 문구 생성 및 CSV 내려받기.</li>
+                  <li><b>연락 탭:</b> 오늘 날짜 기준 지연/오늘/예정/완료 분류, 지연일수 표시 및 자동 정렬, 검색 및 미완료 필터, 행별 "연락 완료/완료 취소", 오늘 연락 문구 초안 자동 생성, 완료 체크리스트.</li>
+                </ul>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <h3 style="font-weight: 700; color: var(--primary); font-size: 0.875rem; margin: 0;">🎬 5분 시연 순서 (발표 가이드)</h3>
+                <div style="display: grid; grid-template-columns: 1fr; sm:grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+                  <div style="background-color: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-color); font-size: 0.75rem;">
+                    <span style="font-weight: 700; color: var(--primary);">0:00</span> 문제 제기 (엑셀 산재 및 연락 누락)
+                  </div>
+                  <div style="background-color: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-color); font-size: 0.75rem;">
+                    <span style="font-weight: 700; color: var(--primary);">0:40</span> 파일 올리기 / 샘플 데이터 불러오기
+                  </div>
+                  <div style="background-color: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-color); font-size: 0.75rem;">
+                    <span style="font-weight: 700; color: var(--primary);">1:10</span> 정리 탭 확인 (품목 집계 및 단가 불일치 감지)
+                  </div>
+                  <div style="background-color: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-color); font-size: 0.75rem;">
+                    <span style="font-weight: 700; color: var(--primary);">2:10</span> 거래처 발송 문구 복사 및 CSV 다운로드
+                  </div>
+                  <div style="background-color: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-color); font-size: 0.75rem;">
+                    <span style="font-weight: 700; color: var(--primary);">2:50</span> 연락 탭 (지연/오늘 고객 파악 및 처리 완료)
+                  </div>
+                  <div style="background-color: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-color); font-size: 0.75rem;">
+                    <span style="font-weight: 700; color: var(--primary);">3:50</span> 완료 체크리스트 및 오늘 연락 문구 확인
+                  </div>
+                  <div style="background-color: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-color); font-size: 0.75rem; sm:grid-column: span 2;">
+                    <span style="font-weight: 700; color: var(--primary);">4:20</span> 마무리 및 데이터 프라이버시 강조
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <h3 style="font-weight: 700; color: #dc2626; font-size: 0.875rem; margin: 0;">⚠️ 시스템 한계 및 주의사항</h3>
+                <p style="font-size: 0.75rem; color: #475569; margin: 0; line-height: 1.5; background-color: #fef2f2; padding: 1rem; border-radius: 0.75rem; border: 1px solid #fecaca;">
+                  CSV 파일(UTF-8) 형식만 지원합니다. XLSX 파일은 CSV UTF-8로 저장 후 업로드해야 합니다. 여러 시트나 병합 셀은 지원하지 않으며, 자동 문자 발송 기능은 포함되어 있지 않습니다.
+                </p>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Toast Notification for in-app messaging without alert/confirm -->
+    <div id="toast" style="display: none; position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%); background-color: var(--primary); color: white; padding: 0.75rem 1.25rem; border-radius: 0.5rem; font-size: 0.875rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); z-index: 100; border: 1px solid var(--accent);">
+      <span id="toastMsg"></span>
+    </div>
+
+    <!-- Fixed Footer Notice -->
+    <div style="max-width: 1280px; margin: 1rem auto 0 auto; padding: 0 1rem;">
+      <div style="background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 0.75rem; padding: 0.75rem 1rem; text-align: center; font-size: 0.75rem; color: #b45309; font-weight: 500;">
+        시연용 가상 데이터입니다. 실제 고객·거래 정보는 넣지 마세요.
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="position: static; border-top: 1px solid var(--border-color); padding: 1rem; text-align: center; font-size: 0.75rem; color: var(--text-muted); background-color: white; margin-top: 2rem;">
+      업무 정리 도우미 • 서버 없이 브라우저에서 안전하게 작동합니다.
+    </footer>
+
+    <!-- Application JavaScript with secure HTML escaping against XSS -->
+    <script>
+      let rawData = [];
+      let currentTab = 'summary';
+      let searchKeyword = '';
+      let pendingOnly = false;
+      
+      // HTML escaping helper to prevent XSS from uploaded CSV data
+      function escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        toastMsg.innerText = msg;
+        toast.style.display = 'block';
+        setTimeout(() => {
+          toast.style.display = 'none';
+        }, 2500);
+      }
+
+      function getCompletedMap() {
+        try {
+          const saved = localStorage.getItem('eobmu_completed_map');
+          return saved ? JSON.parse(saved) : {};
+        } catch(e) {
+          return {};
+        }
+      }
+      function saveCompletedMap(map) {
+        try {
+          localStorage.setItem('eobmu_completed_map', JSON.stringify(map));
+        } catch(e) {}
+      }
+
+      const sampleCSV = `고객명,연락예정일,담당,상태,품목코드,품명,수량,단가,거래처,거래일
+지음오피스,2026-12-05,김민수,진행중,P-101,A4 복사지 1박스,50,5000,한솔유통,2026-12-01
+한빛디자인,2026-12-09,이지은,검토중,P-102,컬러 토너 세트,5,45000,오피스맥스,2026-12-02
+서울기획,2026-12-08,김민수,완료,P-101,A4 복사지 1박스,20,5200,한솔유통,2026-12-03
+미래인포,2026-11-28,박서준,지연,P-103,무선 키보드 마우스 세트,12,32000,테크원,2026-11-20
+청솔건축,2026-12-09,이지은,진행중,P-104,모니터 암,8,65000,테크원,2026-12-04
+우리로지스,,김민수,확인요망,P-105,서류 파일 철,30,1500,한솔유통,
+누리컴퍼니,2026-12-02,박서준,지연,P-102,컬러 토너 세트,3,48000,오피스맥스,2026-11-25
+빛고을상사,2026-12-15,이지은,예정,P-106,데스크 매트,15,12000,오피스맥스,2026-12-05
+`;
+
+      function parseCSV(text) {
+        const lines = text.split(/\r\n|\n/);
+        if (!lines.length) return [];
+        const headerLine = lines[0];
+        const headers = parseCSVLine(headerLine).map(h => h.trim());
+        
+        const result = [];
+        for (let i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          const cols = parseCSVLine(lines[i]);
+          if (cols.length === 0) continue;
+          
+          const rowObj = {};
+          headers.forEach((h, idx) => {
+            rowObj[h] = (cols[idx] !== undefined) ? cols[idx].trim() : '';
+          });
+          result.push(rowObj);
+        }
+        return result;
+      }
+
+      function parseCSVLine(text) {
+        const res = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          if (c === '"') {
+            inQuotes = !inQuotes;
+          } else if (c === ',' && !inQuotes) {
+            res.push(cur);
+            cur = '';
+          } else {
+            cur += c;
+          }
+        }
+        res.push(cur);
+        return res.map(s => s.replace(/^"|"$/g, ''));
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('sampleBtn').addEventListener('click', loadSampleData);
+        document.getElementById('csvFileInput').addEventListener('change', handleFileUpload);
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tabName = btn.getAttribute('data-tab');
+            switchTab(tabName);
+          });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+          searchKeyword = e.target.value.toLowerCase();
+          renderContactTab();
+        });
+        document.getElementById('pendingOnlyFilter').addEventListener('change', (e) => {
+          pendingOnly = e.target.checked;
+          renderContactTab();
+        });
+
+        document.getElementById('copyMsgBtn').addEventListener('click', () => {
+          const text = document.getElementById('autoMessageArea').value;
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('발송 문구가 클립보드에 복사되었습니다.');
+          });
+        });
+        document.getElementById('copyTodayMsgBtn').addEventListener('click', () => {
+          const text = document.getElementById('todayMessageArea').value;
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('오늘 연락 문구가 클립보드에 복사되었습니다.');
+          });
+        });
+        document.getElementById('exportCsvBtn').addEventListener('click', exportSummaryCSV);
+        document.getElementById('resetChecklistBtn').addEventListener('click', resetChecklist);
+      });
+
+      function loadSampleData() {
+        rawData = parseCSV(sampleCSV);
+        showApp();
+        renderAll();
+        showToast('샘플 데이터가 로드되었습니다.');
+      }
+
+      function handleFileUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          try {
+            const text = evt.target.result;
+            rawData = parseCSV(text);
+            if (rawData.length === 0) {
+              showToast('CSV 파일에서 데이터를 읽지 못했습니다.');
+              return;
+            }
+            showApp();
+            renderAll();
+            showToast('파일 업로드가 완료되었습니다.');
+          } catch(err) {
+            showToast('파일을 읽는 중 오류가 발생했습니다.');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      function showApp() {
+        document.getElementById('emptyState').classList.add('hidden');
+        document.getElementById('appContent').classList.remove('hidden');
+      }
+
+      function switchTab(tabName) {
+        currentTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const t = btn.getAttribute('data-tab');
+          if (t === tabName) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+        ['summary', 'contact', 'guide'].forEach(t => {
+          const el = document.getElementById('tab-' + t);
+          if (t === tabName) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+        if (tabName === 'contact') {
+          renderContactTab();
+          const ta = document.getElementById('todayMessageArea');
+          if (ta) {
+            ta.style.height = 'auto';
+            ta.style.height = (ta.scrollHeight) + 'px';
+          }
+        }
+      }
+
+      function renderAll() {
+        renderSummaryTab();
+        renderContactTab();
+      }
+
+      function fmtNum(n) {
+        return Number(n).toLocaleString() + '원';
+      }
+
+      function renderSummaryTab() {
+        let totalQty = 0;
+        let totalAmount = 0;
+        const itemMap = {};
+        const partnerMap = {};
+        const warnings = [];
+
+        rawData.forEach((row, idx) => {
+          const rowNum = idx + 1;
+          const code = row['품목코드'] || '기타';
+          const name = row['품명'] || code;
+          const qty = parseFloat(row['수량']) || 0;
+          const unitPrice = parseFloat(row['단가']) || 0;
+          const amount = qty * unitPrice;
+          const partner = row['거래처'] || '미분류';
+          const contactDate = row['연락예정일'] || '';
+          const custName = row['고객명'] || '';
+          const tradeDate = row['거래일'] || '';
+
+          totalQty += qty;
+          totalAmount += amount;
+
+          const completedMap = getCompletedMap();
+          const isDone = completedMap[idx] === true;
+
+          if (!row['품명'] || qty === 0 || unitPrice === 0 || !tradeDate) {
+            warnings.push(`행 #${rowNum} (${escapeHTML(custName || '고객 미상')}): 필수 항목(품명/수량/단가/거래일) 누락 또는 0원`);
+          } else if (!contactDate && !isDone) {
+            warnings.push(`행 #${rowNum} (${escapeHTML(custName || '고객 미상')}): 연락예정일 누락 및 미완료 상태`);
+          }
+
+          if (!itemMap[code]) {
+            itemMap[code] = { name, qty: 0, amount: 0, prices: new Set() };
+          }
+          itemMap[code].qty += qty;
+          itemMap[code].amount += amount;
+          if (unitPrice > 0) itemMap[code].prices.add(unitPrice);
+
+          if (!partnerMap[partner]) {
+            partnerMap[partner] = { items: new Set(), amount: 0 };
+          }
+          partnerMap[partner].items.add(code);
+          partnerMap[partner].amount += amount;
+        });
+
+        const itemCodes = Object.keys(itemMap);
+        let mismatchCount = 0;
+        itemCodes.forEach(code => {
+          if (itemMap[code].prices.size > 1) mismatchCount++;
+        });
+
+        document.getElementById('kpi-items').innerText = itemCodes.length + '개';
+        document.getElementById('kpi-qty').innerText = totalQty.toLocaleString();
+        document.getElementById('kpi-amount').innerText = fmtNum(totalAmount);
+        document.getElementById('kpi-mismatch').innerText = mismatchCount + '건';
+        document.getElementById('kpi-partners').innerText = Object.keys(partnerMap).length + '개';
+
+        const warningCard = document.getElementById('warningCard');
+        const warningList = document.getElementById('warningList');
+        if (warnings.length > 0) {
+          warningCard.style.display = 'block';
+          warningList.innerHTML = warnings.map(w => `<div>• ${w}</div>`).join('');
+        } else {
+          warningCard.style.display = 'none';
+        }
+
+        let itemHtml = '';
+        itemCodes.forEach(code => {
+          const item = itemMap[code];
+          const hasMismatch = item.prices.size > 1;
+          const pricesArr = Array.from(item.prices).sort((a,b)=>a-b).map(p => p.toLocaleString() + '원').join(', ');
+          
+          itemHtml += `
+            <tr style="${hasMismatch ? 'background-color: #fef2f2; color: #991b1b; font-weight: 500;' : ''}">
+              <td style="font-family: monospace; font-size: 0.75rem;">${escapeHTML(code)}</td>
+              <td>${escapeHTML(item.name)}</td>
+              <td style="text-align: right;">${item.qty.toLocaleString()}</td>
+              <td style="text-align: right;">${fmtNum(item.amount)}</td>
+              <td style="font-size: 0.75rem; color: ${hasMismatch ? '#dc2626; font-weight: 700;' : '#64748b'};">
+                ${hasMismatch ? '⚠️ 단가 불일치 (' + escapeHTML(pricesArr) + ')' : escapeHTML(pricesArr || '-')}
+              </td>
+            </tr>
+          `;
+        });
+        document.getElementById('itemTableBody').innerHTML = itemHtml || '<tr><td colspan="5" style="text-align: center; color: #94a3b8; padding: 2rem;">데이터가 없습니다.</td></tr>';
+
+        let partnerHtml = '';
+        Object.keys(partnerMap).forEach(partner => {
+          const p = partnerMap[partner];
+          partnerHtml += `
+            <tr>
+              <td style="font-weight: 500;">${escapeHTML(partner)}</td>
+              <td style="text-align: center;">${p.items.size}개</td>
+              <td style="text-align: right;">${fmtNum(p.amount)}</td>
+            </tr>
+          `;
+        });
+        document.getElementById('partnerTableBody').innerHTML = partnerHtml || '<tr><td colspan="3" style="text-align: center; color: #94a3b8; padding: 2rem;">데이터가 없습니다.</td></tr>';
+
+        let msg = `[업무 정리 및 발송 요청]\n\n`;
+        Object.keys(partnerMap).forEach(partner => {
+          const p = partnerMap[partner];
+          msg += `• 거래처: ${partner} (품목 ${p.items.size}개, 총액 ${fmtNum(p.amount)})\n`;
+        });
+        msg += `\n상기 내역과 같이 거래 및 정산 요약을 전달하오니 확인 부탁드립니다.\n(본 문구는 업무 정리 도우미에 의해 자동 생성되었습니다.)`;
+        document.getElementById('autoMessageArea').value = msg;
+      }
+
+      function renderContactTab() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const todayStr = `${year}-${month}-${day}`;
+        
+        document.getElementById('c-kpi-date').innerText = todayStr;
+
+        let delayedCount = 0;
+        let todayCount = 0;
+        let pendingCount = 0;
+        let doneCount = 0;
+
+        const completedMap = getCompletedMap();
+        const processedRows = [];
+
+        rawData.forEach((row, idx) => {
+          const cDate = row['연락예정일'] || '';
+          const isDone = completedMap[idx] === true;
+          
+          if (isDone) {
+            doneCount++;
+          } else {
+            pendingCount++;
+            if (!cDate) {
+              // no date
+            } else if (cDate < todayStr) {
+              delayedCount++;
+            } else if (cDate === todayStr) {
+              todayCount++;
+            }
+          }
+
+          let diffDays = 0;
+          let cat = 'none';
+          if (isDone) {
+            cat = 'done';
+          } else if (!cDate) {
+            cat = 'nodate';
+          } else {
+            const d1 = new Date(todayStr);
+            const d2 = new Date(cDate);
+            const diffTime = d1 - d2;
+            const diffD = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffD > 0) {
+              cat = 'delayed';
+              diffDays = diffD;
+            } else if (diffD === 0) {
+              cat = 'today';
+            } else {
+              cat = 'upcoming';
+            }
+          }
+
+          processedRows.push({ idx, row, cDate, isDone, cat, diffDays });
+        });
+
+        document.getElementById('c-kpi-delayed').innerText = delayedCount;
+        document.getElementById('c-kpi-today').innerText = todayCount;
+        document.getElementById('c-kpi-pending').innerText = pendingCount;
+        document.getElementById('c-kpi-done').innerText = doneCount;
+
+        processedRows.sort((a, b) => {
+          if (a.isDone !== b.isDone) return a.isDone ? 1 : -1;
+          if (a.cat === 'delayed' && b.cat === 'delayed') {
+            return b.diffDays - a.diffDays;
+          }
+          const order = { 'delayed': 1, 'today': 2, 'upcoming': 3, 'nodate': 4, 'done': 5 };
+          return (order[a.cat] || 99) - (order[b.cat] || 99);
+        });
+
+        const delayedOrTodayItems = [];
+        processedRows.forEach(item => {
+          const r = item.row;
+          const idx = item.idx;
+          const cust = r['고객명'] || '-';
+          const cDate = r['연락예정일'] || '날짜 없음';
+          const 담당 = r['담당'] || '-';
+          
+          if (!item.isDone && (item.cat === 'delayed' || item.cat === 'today')) {
+            delayedOrTodayItems.push(`- [${item.cat === 'delayed' ? '지연 ' + item.diffDays + '일' : '오늘'}] 고객: ${cust} (담당: ${담당}, 예정일: ${cDate})`);
+          }
+        });
+
+        const filtered = processedRows.filter(item => {
+          if (pendingOnly && item.isDone) return false;
+          if (searchKeyword) {
+            const cust = (item.row['고객명'] || '').toLowerCase();
+            const 담당 = (item.row['담당'] || '').toLowerCase();
+            const 품명 = (item.row['품명'] || '').toLowerCase();
+            if (!cust.includes(searchKeyword) && !담당.includes(searchKeyword) && !품명.includes(searchKeyword)) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+        let contactHtml = '';
+
+        filtered.forEach(item => {
+          const r = item.row;
+          const idx = item.idx;
+          const cust = r['고객명'] || '-';
+          const cDate = r['연락예정일'] || '날짜 없음';
+          const 담당 = r['담당'] || '-';
+          const itemDesc = r['품명'] || r['품목코드'] || '-';
+
+          let badge = '';
+          let rowStyle = '';
+
+          if (item.isDone) {
+            badge = '<span style="padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background-color: #f1f5f9; color: #94a3b8;">완료</span>';
+            rowStyle = 'color: #94a3b8;';
+          } else if (item.cat === 'delayed') {
+            badge = `<span style="padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; background-color: #fee2e2; color: #b91c1c;">지연 (${item.diffDays}일 지남)</span>`;
+            rowStyle = 'background-color: rgba(254, 242, 242, 0.4);';
+          } else if (item.cat === 'today') {
+            badge = '<span style="padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; background-color: #fef3c7; color: #92400e;">오늘 연락</span>';
+            rowStyle = 'background-color: rgba(254, 243, 199, 0.4);';
+          } else if (item.cat === 'upcoming') {
+            badge = '<span style="padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background-color: #eff6ff; color: #2563eb;">예정</span>';
+          } else {
+            badge = '<span style="padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background-color: #f1f5f9; color: #475569;">날짜 없음</span>';
+          }
+
+          contactHtml += `
+            <tr style="${rowStyle}">
+              <td>${badge}</td>
+              <td style="font-weight: 600; ${item.isDone ? 'text-decoration: line-through;' : 'color: var(--primary);'}">${escapeHTML(cust)}</td>
+              <td style="font-family: monospace; font-size: 0.75rem; ${item.isDone ? 'text-decoration: line-through;' : ''}">${escapeHTML(cDate)}</td>
+              <td>${escapeHTML(담당)}</td>
+              <td style="font-size: 0.75rem; ${item.isDone ? 'text-decoration: line-through;' : ''}">${escapeHTML(itemDesc)}</td>
+              <td style="text-align: center;">
+                <button onclick="toggleDone(${idx})" style="padding: 0.375rem 0.75rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: none; transition: background-color 0.2s; ${
+                  item.isDone 
+                    ? 'background-color: #e2e8f0; color: #334155;' 
+                    : 'background-color: var(--primary); color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,0.05);'
+                }">
+                  ${item.isDone ? '완료 취소' : '연락 완료'}
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+
+        document.getElementById('contactTableBody').innerHTML = contactHtml || '<tr><td colspan="6" style="text-align: center; color: #94a3b8; padding: 2rem;">조건에 맞는 연락 일정이 없습니다.</td></tr>';
+
+        let checklistHtmlStr = '';
+        processedRows.forEach(item => {
+          if (!item.isDone && (item.cat === 'delayed' || item.cat === 'today')) {
+            const cust = item.row['고객명'] || '-';
+            const 담당 = item.row['담당'] || '-';
+            const label = item.cat === 'delayed' ? `🚨 지연 (${item.diffDays}일)` : `🔔 오늘`;
+            checklistHtmlStr += `
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-color); background-color: #f8fafc;">
+                <div style="display: flex; align-items: center; gap: 0.625rem;">
+                  <input type="checkbox" onchange="toggleDone(${item.idx})" style="width: 1rem; height: 1rem; border-radius: 0.25rem; border-color: var(--border-color); color: var(--primary); cursor: pointer;" />
+                  <div>
+                    <p style="font-size: 0.75rem; font-weight: 700; color: var(--primary); margin: 0;">${escapeHTML(cust)}</p>
+                    <p style="font-size: 0.625rem; color: var(--text-muted); margin: 0.125rem 0 0 0;">담당: ${escapeHTML(담당)} / 예정: ${escapeHTML(item.cDate)}</p>
+                  </div>
+                </div>
+                <span style="font-size: 0.625rem; padding: 0.125rem 0.375rem; border-radius: 9999px; font-weight: 600; ${item.cat === 'delayed' ? 'background-color: #fee2e2; color: #b91c1c;' : 'background-color: #fef3c7; color: #92400e;'}">${label}</span>
+              </div>
+            `;
+          }
+        });
+        document.getElementById('checklistContainer').innerHTML = checklistHtmlStr || '<div style="grid-column: span 3; text-align: center; font-size: 0.75rem; color: #94a3b8; padding: 1.5rem;">현재 처리해야 할 지연/오늘 연락 건이 없습니다. 모두 완료되었습니다! 🎉</div>';
+
+        let todayMsg = `[오늘의 고객 연락 및 업무 알림 (${todayStr})]\n\n`;
+        todayMsg += `• 지연 및 오늘 연락 대상: 총 ${delayedOrTodayItems.length}건 (지연 ${delayedCount}건 + 오늘 ${todayCount}건)\n`;
+        if (delayedOrTodayItems.length > 0) {
+          todayMsg += delayedOrTodayItems.join('\n') + '\n';
+        } else {
+          todayMsg += '• 특이사항: 지연되거나 오늘 연락할 대상 고객이 없습니다.\n';
+        }
+        todayMsg += `\n[오늘 연락 대상 상세]\n`;
+        processedRows.forEach(item => {
+          if (!item.isDone && item.cat === 'today') {
+            const r = item.row;
+            todayMsg += `- 고객명: ${r['고객명'] || '-'}, 담당: ${r['담당'] || '-'}, 품명: ${r['품명'] || '-'}, 연락예정일: ${r['연락예정일'] || '-'}\n`;
+          }
+        });
+        todayMsg += `\n담당자분들께서는 일정 확인 후 연락 부탁드립니다.`;
+        const ta = document.getElementById('todayMessageArea');
+        ta.value = todayMsg;
+        ta.style.height = 'auto';
+        ta.style.height = (ta.scrollHeight) + 'px';
+      }
+
+      function toggleDone(idx) {
+        const completedMap = getCompletedMap();
+        if (completedMap[idx]) {
+          delete completedMap[idx];
+        } else {
+          completedMap[idx] = true;
+        }
+        saveCompletedMap(completedMap);
+        renderAll();
+      }
+
+      function resetChecklist() {
+        localStorage.removeItem('eobmu_completed_map');
+        renderAll();
+        showToast('처리 완료 상태가 초기화되었습니다.');
+      }
+
+      function exportSummaryCSV() {
+        if (rawData.length === 0) {
+          showToast('내보낼 데이터가 없습니다.');
+          return;
+        }
+        const keys = Object.keys(rawData[0]);
+        let csvContent = '\uFEFF' + keys.join(',') + '\r\n';
+        rawData.forEach(row => {
+          const line = keys.map(k => {
+            let val = row[k] || '';
+            if (val.includes(',') || val.includes('"') || val.includes('\n')) {
+              val = '"' + val.replace(/"/g, '""') + '"';
+            }
+            return val;
+          }).join(',');
+          csvContent += line + '\r\n';
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '업무정리결과_' + new Date().toISOString().slice(0,10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    </script>
+  </body>
+</html>
